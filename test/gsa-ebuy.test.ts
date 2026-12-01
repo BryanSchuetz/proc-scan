@@ -78,6 +78,35 @@ describe("GSA eBuy", () => {
     expect((await adapter(data).scan(context)).candidates.map((c) => c.clientName)).toEqual(["DOS"]);
   });
 
+  it("includes GSA-issued State titles only with the GSA name and code in both responses", async () => {
+    for (const [title, listAgency, listCode, detailAgency, detailCode, included] of [
+      ["DOS - Program Management Support Services - MRAS", "General Services Administration", "47", "General Services Administration", "47", true],
+      ["Support for Department of State", "General Services Administration", "47", "General Services Administration", "47", true],
+      ["dos: Consular assessment", " general services administration ", "47", "General Services Administration", "47", true],
+      ["GSA management support", "General Services Administration", "47", "General Services Administration", "47", false],
+      ["DOST support", "General Services Administration", "47", "General Services Administration", "47", false],
+      ["Department of Statement support", "General Services Administration", "47", "General Services Administration", "47", false],
+      ["DOS support", "General Services Administration", "19", "General Services Administration", "47", false],
+      ["DOS support", "Another agency", "47", "General Services Administration", "47", false],
+      ["DOS support", "General Services Administration", "47", "General Services Administration", "19", false],
+      ["DOS support", "General Services Administration", "47", "Another agency", "47", false],
+    ] as const) {
+      const data = structuredClone(fixture);
+      Object.assign(data.snapshot.response["GS-TEST"][1], {
+        title, userAgency: listAgency, agencyCode: listCode, userEmail: "fixture@research.gsa.gov",
+      });
+      Object.assign(data.details.RFI1000002.response.rfqProps, {
+        userAgency: detailAgency, userAgencyCode: detailCode, userEmail: "fixture@research.gsa.gov",
+      });
+      const result = await adapter(data).scan(context);
+      const candidate = result.candidates.find((item) => item.sourceOpportunityId === "RFI1000002");
+      expect(Boolean(candidate), `${title}: ${listAgency}/${listCode}, ${detailAgency}/${detailCode}`).toBe(included);
+      if (included) {
+        expect(candidate).toMatchObject({ clientName: "DOS", originalEventType: "RFI", opportunityName: title });
+      }
+    }
+  });
+
   it("preserves explicit cancellations but does not infer them from a missing request", async () => {
     const data = structuredClone(fixture);
     data.snapshot.response["GS-TEST"][0].rfqCancelled = true;

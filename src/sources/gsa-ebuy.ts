@@ -125,11 +125,13 @@ export async function requestGsaEbuy(
   throw new SourceScanError("service_unavailable", "GSA eBuy is temporarily unavailable.", true);
 }
 
-function clientFor(props: z.infer<typeof detailSchema>["rfqProps"]): string | undefined {
+function clientFor(props: z.infer<typeof detailSchema>["rfqProps"], title: string): string | undefined {
   const agency = props.userAgency?.trim().toLowerCase();
   const bureau = props.userBureau?.trim().toLowerCase() ?? "";
   if (/millennium challenge account|\bmca\b/.test(bureau)) return undefined;
   if (agency === "department of state" && props.userAgencyCode === "19") return "DOS";
+  if (agency === "general services administration" && props.userAgencyCode === "47" &&
+      /\b(?:DOS|Department\s+of\s+State)\b/i.test(title)) return "DOS";
   // eBuy groups MCC (including its misspelled bureau label) under agency 95.
   // Use the exact official buyer contact domain, not title keywords or a guessed
   // hierarchy-code crosswalk for DFC and USTDA.
@@ -175,7 +177,7 @@ export function createGsaEbuyAdapter(options: {
       const candidates = new Map<string, SourceCandidate>();
       for (const [contractNumber, records] of Object.entries(snapshot.data)) {
         for (const record of records ?? []) {
-          if (!clientFor({ ...record, userAgencyCode: record.agencyCode })) continue;
+          if (!clientFor({ ...record, userAgencyCode: record.agencyCode }, record.title)) continue;
           const detail = detailSchema.safeParse(await requestGsaEbuy(
             `seller/rfq/${record.rfqId}/${encodeURIComponent(contractNumber)}`,
             session.token, context.signal, options.fetch,
@@ -187,7 +189,7 @@ export function createGsaEbuyAdapter(options: {
           if (record.rfqId !== rfqInfo.rfqId) {
             throw new SourceScanError("invalid_record", "GSA eBuy returned inconsistent request identifiers.", false);
           }
-          const clientName = clientFor(rfqProps);
+          const clientName = clientFor(rfqProps, record.title);
           if (!clientName || (!rfqInfo.rfqOpen && !record.rfqCancelled)) continue;
           const cancelled = record.rfqCancelled;
           const amendment = !cancelled && record.lastRfqModVersion > 0;
