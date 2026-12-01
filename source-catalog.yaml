@@ -166,11 +166,11 @@
     - DOS
   actual_link: https://www.ebuy.gsa.gov/ebuy/
   additional_links: null
-  filters_narrative: "MCC, DFC, USTDA, and DOS only; $500k minimum for DOS, MCC, and DFC; $250k minimum for USTDA; shared DAI-Fit/Miss-Fit scoring"
+  filters_narrative: "Account-visible RFQs, RFPs, and RFIs for MCC, DFC, USTDA, and DOS only; MCA excluded. GSA-issued requests qualify as DOS when the agency name is General Services Administration, the code is 47, and the title contains the bounded word DOS or phrase Department of State, case-insensitively. Known positive USD floors: $500k for DOS, MCC, and DFC; $250k for USTDA. Shared deadline and DAI-Fit/Miss-Fit rules still apply."
   requires_login: true
   username: secret:GSA_USER
   password: secret:GSA_PW
-  filters_automation_rules: "Read the complete active-request snapshot across the account's contract categories; enrich in-scope details; verify buyer identity using structured agency and exact official contact domains; exclude MCA; apply floors only to known positive USD values, never quote totals or free-text budgets"
+  filters_automation_rules: "Read the complete active-request snapshot across the account's contract categories; enrich in-scope details; verify buyer identity using structured agency and exact official contact domains. Include GSA-issued DOS requests only with agency name General Services Administration and code 47 in both list and detail checks, plus a case-insensitive bounded DOS or Department of State signal in the list title; no description phrase or email-domain restriction is required for this exception. Exclude MCA; apply floors only to known positive USD values, never quote totals or free-text budgets; retain shared deadline and fit rules."
   result_set: login 2factor
   authentication: "FAS ID login with emailed MFA, completed manually. The private session holder renews a manually handed-off GSA_EBUY_SESSION through eBuy's normal renewal endpoint while valid, and requires reauthentication on expiry or rejection. GSA_USER/GSA_PW are used only for interactive sign-in. The owner approved storing eBuy notice content in this registry on October 15, 2026."
   source_module: gsa-ebuy

@@ -59,6 +59,13 @@ const sources = [
     scope: "All opportunity types. Restricted to “R”-related products and services, limiting the results to professional services. Known NAICS codes must begin with 54 (Professional, Scientific, and Technical Services) or 61 (Educational Services); other codes are excluded. Blank or missing NAICS codes remain eligible, subject to the other filters.",
   },
   {
+    id: "gsa-ebuy",
+    name: "GSA eBuy",
+    clients: "DOS, MCC, DFC, and USTDA",
+    value: "$500,000 for DOS, MCC, and DFC; $250,000 for USTDA",
+    scope: "RFQs, RFPs, and RFIs visible under the account’s contract categories. MCA is excluded. GSA-issued requests qualify as DOS only when the agency name is General Services Administration, the code is 47, and the title contains the whole word “DOS” or phrase “Department of State” (case-insensitive). Agency scope is checked in both list and detail responses; shared deadline, value, and fit filters still apply.",
+  },
+  {
     id: "grants-gov",
     name: "Grants.gov",
     clients: "DOS, MCC, DFC, and USTDA",
